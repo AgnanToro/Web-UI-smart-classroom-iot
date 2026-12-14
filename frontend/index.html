@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Classroom</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="antialiased selection:bg-sky-500 selection:text-white">
+
+  <!-- NAVBAR ATAS -->
+  <header class="topbar">
+    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <div class="flex items-center gap-2.5 order-1">
+        <div class="w-9 h-9 rounded-full bg-white flex items-center justify-center">
+          <svg class="w-5 h-5 text-slate-900" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </div>
+        <span class="text-sm font-semibold text-white hidden sm:inline">Smart Classroom</span>
+      </div>
+
+      <nav class="nav-shell order-3 sm:order-2 mx-auto w-full sm:w-auto justify-center" role="navigation">
+        <a href="#section-dashboard" id="nav-dashboard" onclick="App.setActiveNav('dashboard')" class="nav-pill active">Dashboard</a>
+        <a href="#section-monitoring" id="nav-monitoring" onclick="App.setActiveNav('monitoring')" class="nav-pill">Monitoring</a>
+        <a href="#section-history" id="nav-history" onclick="App.setActiveNav('history')" class="nav-pill">History</a>
+      </nav>
+
+      <div class="flex items-center gap-2 order-2 sm:order-3">
+        <button id="btn-sim-toggle" onclick="App.toggleSimulationMode()" class="chip text-slate-200">
+          <span id="sim-dot" class="w-2 h-2 rounded-full bg-lime-400 animate-ping"></span>
+          <span id="sim-btn-label">Simulasi: AKTIF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1280px] mx-auto px-4 sm:px-6 pt-6 pb-10 space-y-6">
+
+    <div>
+      <h1 class="text-3xl sm:text-4xl font-semibold text-white tracking-tight">Smart Classroom</h1>
+      <p class="text-lg sm:text-xl text-slate-300/80 font-light">Kontrol cahaya otomatis</p>
+    </div>
+
+    <!-- DASHBOARD: LAMPU + SENSOR LDR -->
+    <section id="section-dashboard" class="glass-card p-5 sm:p-6 space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-base font-semibold text-white">Lampu &amp; Sensor LDR</h2>
+          <span id="stage-mode-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono font-semibold">REDUP</span>
+        </div>
+        <div class="text-xs text-slate-500 font-mono">
+          <span id="kpi-timestamp">--:--:--</span>
+          <span id="kpi-date" class="hidden"></span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Visual lampu -->
+        <div class="lg:col-span-7">
+          <div id="lamp-stage" class="lamp-stage stage-redup has-yellow h-full flex flex-col">
+            <div class="flex items-start justify-between p-5 pb-0 relative z-20">
+              <div>
+                <div class="text-lg font-semibold text-white leading-tight">Smart Lamp</div>
+                <div id="stage-power-summary" class="text-xs text-slate-400 mt-0.5">1 / 2 LED Menyala</div>
+              </div>
+              <div class="stage-toggle" aria-hidden="true"><span></span></div>
+            </div>
+            <div class="flex-1 flex items-start justify-center gap-10 sm:gap-20 px-4 pt-3 pb-4 relative">
+              <div class="ceiling-rail"></div>
+
+              <!-- LED Kuning -->
+              <div id="lamp-yellow" class="lamp lamp-yellow on">
+                <div id="cone-yellow" class="lamp-cone light-cone-yellow" style="opacity:1"></div>
+                <div class="lamp-swing">
+                  <svg class="w-28 sm:w-32 overflow-visible" viewBox="0 0 160 190">
+                    <defs>
+                      <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5f38"/><stop offset="0.5" stop-color="#c4915c"/><stop offset="1" stop-color="#8a5f38"/></linearGradient>
+                      <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#101216"/><stop offset="0.45" stop-color="#2a2d34"/><stop offset="1" stop-color="#101216"/></linearGradient>
+                    </defs>
+                    <line x1="80" y1="0" x2="80" y2="52" stroke="#6b7280" stroke-width="2.5" />
+                    <rect x="72" y="48" width="16" height="9" rx="2" fill="#1b1d23" />
+                    <rect x="46" y="57" width="68" height="34" rx="5" fill="url(#shade)" />
+                    <rect x="46" y="91" width="68" height="30" rx="3" fill="url(#wood)" />
+                    <ellipse cx="80" cy="121" rx="34" ry="5" fill="#3b2a1a" />
+                    <circle id="svg-bulb-yellow" cx="80" cy="124" r="11" class="bulb-glass bulb-yellow-on" stroke-width="2" />
+                    <path id="svg-filament-yellow" d="M75 124 Q80 116 85 124" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="1" />
+                  </svg>
+                </div>
+                <div id="floor-yellow" class="floor-reflection reflection-active w-28 sm:w-32 bg-amber-400/60"></div>
+                <div class="mt-3 flex items-center gap-2 text-xs">
+                  <span id="kpi-kuning-dot" class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#facc15]"></span>
+                  <span class="font-semibold text-amber-300">Kuning</span>
+                  <span class="text-slate-500 font-mono">GPIO 27 • V3</span>
+                </div>
+                <div id="lamp-card-yellow-state" class="text-[11px] font-mono text-amber-300 mt-0.5">ON</div>
+              </div>
+
+              <!-- LED Merah -->
+              <div id="lamp-red" class="lamp lamp-red">
+                <div id="cone-red" class="lamp-cone light-cone-red" style="opacity:0"></div>
+                <div class="lamp-swing">
+                  <svg class="w-28 sm:w-32 overflow-visible" viewBox="0 0 160 190">
+                    <line x1="80" y1="0" x2="80" y2="84" stroke="#6b7280" stroke-width="2.5" />
+                    <rect x="71" y="80" width="18" height="14" rx="2" fill="url(#wood)" />
+                    <path d="M80 94 C62 94 56 112 44 134 L116 134 C104 112 98 94 80 94 Z" fill="url(#shade)" />
+                    <ellipse cx="80" cy="134" rx="36" ry="5" fill="#0b0c0f" />
+                    <circle id="svg-bulb-red" cx="80" cy="141" r="14" class="bulb-glass bulb-red-off" stroke-width="2" />
+                    <path id="svg-filament-red" d="M74 142 Q80 132 86 142" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.2" />
+                  </svg>
+                </div>
+                <div id="floor-red" class="floor-reflection w-28 sm:w-32 bg-rose-500/60"></div>
+                <div class="mt-3 flex items-center gap-2 text-xs">
+                  <span id="kpi-merah-dot" class="w-2 h-2 rounded-full bg-slate-600"></span>
+                  <span class="font-semibold text-rose-300">Merah</span>
+                  <span class="text-slate-500 font-mono">GPIO 25 • V4</span>
+                </div>
+                <div id="lamp-card-red-state" class="text-[11px] font-mono text-slate-500 mt-0.5">OFF</div>
+              </div>
+            </div>
+
+            <div class="m-4 mt-0 relative z-20 flex items-center gap-3 px-4 h-12 rounded-2xl bg-black/35 border border-white/10">
+              <svg class="w-5 h-5 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              <span class="text-xs text-slate-400">LDR</span>
+              <span id="stage-adc-pill" class="ml-auto text-sm font-mono font-semibold text-white">ADC: 2650 (35.3%)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data LDR -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+
+          <div class="metric-tile p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+              <span>Kondisi Ruangan</span>
+              <span class="font-mono">Blynk V2</span>
+            </div>
+            <span id="kpi-kondisi-badge" class="inline-flex px-4 py-1.5 rounded-lg text-lg font-bold tracking-wide bg-amber-500/15 text-amber-300 border border-amber-400/35">REDUP</span>
+          </div>
+
+          <div class="metric-tile p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+              <span>ADC LDR</span>
+              <span class="font-mono">GPIO 34 • Blynk V0</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="kpi-adc" class="text-4xl font-bold font-mono text-white tabular-nums">2650</span>
+              <span class="text-xs text-slate-500 font-mono">/ 4095</span>
+            </div>
+            <div class="mt-3 bar-track">
+              <div id="kpi-adc-bar" class="bar-fill" style="width: 64.7%"></div>
+            </div>
+          </div>
+
+          <div class="metric-tile p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+              <span>Intensitas Cahaya</span>
+              <span class="font-mono">Blynk V1</span>
+            </div>
+            <div id="kpi-light-bar" class="hidden" style="width: 35.3%"></div>
+            <div class="relative mx-auto max-w-[260px]">
+              <svg viewBox="0 0 200 112" class="w-full overflow-visible">
+                <defs>
+                  <mask id="gauge-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="112">
+                    <path id="gauge-mask-arc" d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#fff" stroke-width="24" pathLength="100" stroke-dasharray="35.3 100" />
+                  </mask>
+                </defs>
+                <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="14" pathLength="100" stroke-dasharray="0.8 1.55" />
+                <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#a3e635" stroke-width="14" pathLength="100" stroke-dasharray="0.8 1.55" mask="url(#gauge-mask)" />
+                <circle id="gauge-needle" cx="45" cy="45" r="5" fill="#a3e635" stroke="#fff" stroke-width="2" />
+              </svg>
+              <div class="absolute inset-x-0 bottom-0 text-center">
+                <span id="kpi-light-pct" class="text-3xl font-semibold text-white tabular-nums">35.3%</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Simulator -->
+      <div id="sim-control-panel" class="p-3 rounded-xl bg-[#11141b] border border-white/5 flex flex-col md:flex-row md:items-center gap-3">
+        <span class="text-xs text-slate-400 shrink-0">Simulator ADC</span>
+        <input id="sim-adc-slider" type="range" min="0" max="4095" value="2650" oninput="App.onManualSliderInput(this.value)" class="w-full accent-sky-400 cursor-pointer" />
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="App.injectSimulatedADC(850)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-300 text-xs font-medium transition">Terang</button>
+          <button onclick="App.injectSimulatedADC(2650)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-amber-300 text-xs font-medium transition">Redup</button>
+          <button onclick="App.injectSimulatedADC(3890)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-rose-300 text-xs font-medium transition">Gelap</button>
+        </div>
+        <label class="flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer shrink-0">
+          <input id="chk-auto-sim" type="checkbox" checked onchange="App.toggleAutoRandomSim(this.checked)" class="accent-sky-400" />
+          <span>Auto</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- MONITORING -->
+    <section id="section-monitoring" class="glass-card p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <h2 class="text-base font-semibold text-white">Monitoring</h2>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="App.setTimeFilter(60)" id="filter-60" class="px-3 py-1 rounded-lg text-xs font-medium bg-sky-500 text-white transition">1 Menit</button>
+          <button onclick="App.setTimeFilter(300)" id="filter-300" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition">5 Menit</button>
+          <button onclick="App.setTimeFilter(3600)" id="filter-3600" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition">1 Jam</button>
+          <button onclick="App.setTimeFilter(86400)" id="filter-86400" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition">24 Jam</button>
+          <button onclick="App.setTimeFilter(0)" id="filter-0" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition">Semua</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="metric-tile p-4">
+          <h3 class="text-xs font-medium text-slate-400 mb-2">ADC LDR</h3>
+          <div class="h-60"><canvas id="chart-adc"></canvas></div>
+        </div>
+        <div class="metric-tile p-4">
+          <h3 class="text-xs font-medium text-slate-400 mb-2">Intensitas Cahaya (%)</h3>
+          <div class="h-60"><canvas id="chart-light"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="section-history" class="glass-card p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <h2 class="text-base font-semibold text-white">History</h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="table-search" type="text" placeholder="Cari..." oninput="App.onSearchTable(this.value)"
+            class="px-3 py-1.5 rounded-lg bg-[#11141b] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+          <select id="table-filter-cond" onchange="App.onFilterCondition(this.value)"
+            class="px-3 py-1.5 rounded-lg bg-[#11141b] border border-white/10 text-xs text-white focus:outline-none focus:border-sky-400">
+            <option value="ALL">Semua</option>
+            <option value="TERANG">Terang</option>
+            <option value="REDUP">Redup</option>
+            <option value="GELAP">Gelap</option>
+          </select>
+          <button onclick="App.exportCSV()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-medium transition">CSV</button>
+          <button onclick="App.clearHistory()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-rose-500/15 border border-white/10 text-rose-300 text-xs font-medium transition">Reset</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-white/10">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-[#11141b] text-slate-400 border-b border-white/10 font-medium text-[11px]">
+              <th class="py-3 px-4">#</th>
+              <th class="py-3 px-4">Waktu</th>
+              <th class="py-3 px-4">ADC LDR</th>
+              <th class="py-3 px-4">Cahaya</th>
+              <th class="py-3 px-4">Kondisi</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body" class="divide-y divide-white/5 font-mono"></tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+        <div id="table-pagination-info"></div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="App.changePage(-1)" id="btn-prev-page" class="px-3 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 disabled:opacity-40 transition">&larr;</button>
+          <span id="page-indicator" class="px-3 py-1 rounded-lg bg-[#11141b] border border-white/10 font-mono text-white">1 / 1</span>
+          <button onclick="App.changePage(1)" id="btn-next-page" class="px-3 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 disabled:opacity-40 transition">&rarr;</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <span id="kpi-packet-count" class="hidden"></span>
+
+  <script src="../config/mqtt.config.js"></script>
+  <script src="./js/mqtt-service.js"></script>
+  <script src="./js/charts.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

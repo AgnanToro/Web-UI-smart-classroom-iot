@@ -1,0 +1,12 @@
+{
+  "name": "smart-classroom-iot-dashboard",
+  "version": "1.0.0",
+  "description": "SMART CLASSROOM - IoT Smart Lighting & Energy Monitoring Web Dashboard with HiveMQ Cloud MQTT",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js"
+  },
+  "dependencies": {
+    "mqtt": "^5.3.4"
+  }
+}

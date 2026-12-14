@@ -1,0 +1,2 @@
+# Exclude MQTT configuration
+config/mqtt.config.js
