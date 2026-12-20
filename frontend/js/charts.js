@@ -1,56 +1,83 @@
 /**
  * ============================================================================
- * CHARTS MODULE - REALTIME MONITORING ADC LDR & PERSENTASE CAHAYA
+ * CHARTS MODULE - REALTIME MONITORING ADC LDR & PERSENTASE CAHAYA (DUAL THEME)
  * ============================================================================
- * 1. Grafik Nilai ADC LDR terhadap Waktu (0 - 4095)
- * 2. Grafik Persentase Intensitas Cahaya (0% - 100%)
  */
 
 const ChartsManager = (() => {
   let adcChart = null;
   let lightChart = null;
 
-  const commonOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    animation: { duration: 300 },
-    interaction: { mode: "index", intersect: false },
-    plugins: {
-      legend: {
-        labels: { color: "#cbd5e1", font: { size: 11, family: "monospace" } }
-      },
-      tooltip: {
-        backgroundColor: "rgba(15, 23, 42, 0.95)",
-        borderColor: "rgba(99, 102, 241, 0.35)",
-        borderWidth: 1,
-        titleColor: "#f8fafc",
-        bodyColor: "#e2e8f0"
-      }
-    },
-    scales: {
-      x: {
-        ticks: { color: "#64748b", font: { size: 10, family: "monospace" }, maxTicksLimit: 8 },
-        grid: { color: "rgba(148, 163, 184, 0.07)" }
-      }
-    }
-  };
+  function isDarkMode() {
+    return document.documentElement.classList.contains("dark");
+  }
+
+  function getThemePalette(dark) {
+    return dark
+      ? {
+          legend: "#cbd5e1",
+          ticks: "#94a3b8",
+          grid: "rgba(148, 163, 184, 0.10)",
+          tooltipBg: "rgba(15, 23, 42, 0.96)",
+          tooltipBorder: "rgba(56, 189, 248, 0.35)",
+          tooltipTitle: "#f8fafc",
+          tooltipBody: "#e2e8f0"
+        }
+      : {
+          legend: "#334155",
+          ticks: "#64748b",
+          grid: "rgba(15, 23, 42, 0.07)",
+          tooltipBg: "rgba(255, 255, 255, 0.96)",
+          tooltipBorder: "rgba(37, 99, 235, 0.25)",
+          tooltipTitle: "#0f172a",
+          tooltipBody: "#334155"
+        };
+  }
 
   function areaGradient(r, g, b) {
     return (context) => {
       const { chart } = context;
       const { ctx, chartArea } = chart;
-      if (!chartArea) return `rgba(${r}, ${g}, ${b}, 0.2)`;
+      if (!chartArea) return `rgba(${r}, ${g}, ${b}, 0.18)`;
       const grad = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-      grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.5)`);
-      grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+      grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.38)`);
+      grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0.0)`);
       return grad;
+    };
+  }
+
+  function buildCommonOptions(palette) {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 280 },
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: {
+          labels: { color: palette.legend, font: { size: 11, family: "JetBrains Mono, monospace" } }
+        },
+        tooltip: {
+          backgroundColor: palette.tooltipBg,
+          borderColor: palette.tooltipBorder,
+          borderWidth: 1,
+          titleColor: palette.tooltipTitle,
+          bodyColor: palette.tooltipBody
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: palette.ticks, font: { size: 10, family: "JetBrains Mono, monospace" }, maxTicksLimit: 8 },
+          grid: { color: palette.grid }
+        }
+      }
     };
   }
 
   function initCharts() {
     if (typeof Chart === "undefined") return;
+    const palette = getThemePalette(isDarkMode());
+    const common = buildCommonOptions(palette);
 
-    // 1. Grafik Nilai ADC LDR (0-4095)
     const elAdc = document.getElementById("chart-adc");
     if (elAdc) {
       adcChart = new Chart(elAdc.getContext("2d"), {
@@ -63,31 +90,30 @@ const ChartsManager = (() => {
               data: [],
               borderColor: "#f59e0b",
               backgroundColor: areaGradient(245, 158, 11),
-              borderWidth: 2,
+              borderWidth: 2.2,
               pointRadius: 0,
               pointHoverRadius: 5,
-              pointBackgroundColor: "#fff",
+              pointBackgroundColor: "#f59e0b",
               tension: 0.35,
               fill: true
             }
           ]
         },
         options: {
-          ...commonOptions,
+          ...common,
           scales: {
-            ...commonOptions.scales,
+            ...common.scales,
             y: {
               min: 0,
               max: 4095,
-              ticks: { color: "#94a3b8", font: { size: 10, family: "monospace" } },
-              grid: { color: "rgba(148, 163, 184, 0.07)" }
+              ticks: { color: palette.ticks, font: { size: 10, family: "JetBrains Mono, monospace" } },
+              grid: { color: palette.grid }
             }
           }
         }
       });
     }
 
-    // 2. Grafik Persentase Intensitas Cahaya (%)
     const elLight = document.getElementById("chart-light");
     if (elLight) {
       lightChart = new Chart(elLight.getContext("2d"), {
@@ -98,35 +124,52 @@ const ChartsManager = (() => {
             {
               label: "Intensitas Cahaya (%)",
               data: [],
-              borderColor: "#a3e635",
-              backgroundColor: areaGradient(163, 230, 53),
-              borderWidth: 2,
+              borderColor: "#0ea5e9",
+              backgroundColor: areaGradient(14, 165, 233),
+              borderWidth: 2.2,
               pointRadius: 0,
               pointHoverRadius: 5,
-              pointBackgroundColor: "#fff",
+              pointBackgroundColor: "#0ea5e9",
               tension: 0.35,
               fill: true
             }
           ]
         },
         options: {
-          ...commonOptions,
+          ...common,
           scales: {
-            ...commonOptions.scales,
+            ...common.scales,
             y: {
               min: 0,
               max: 100,
               ticks: {
-                color: "#94a3b8",
-                font: { size: 10, family: "monospace" },
+                color: palette.ticks,
+                font: { size: 10, family: "JetBrains Mono, monospace" },
                 callback: (v) => v + "%"
               },
-              grid: { color: "rgba(148, 163, 184, 0.07)" }
+              grid: { color: palette.grid }
             }
           }
         }
       });
     }
+  }
+
+  function applyTheme(dark) {
+    const palette = getThemePalette(dark);
+    [adcChart, lightChart].forEach((chart) => {
+      if (!chart) return;
+      chart.options.plugins.legend.labels.color = palette.legend;
+      chart.options.plugins.tooltip.backgroundColor = palette.tooltipBg;
+      chart.options.plugins.tooltip.borderColor = palette.tooltipBorder;
+      chart.options.plugins.tooltip.titleColor = palette.tooltipTitle;
+      chart.options.plugins.tooltip.bodyColor = palette.tooltipBody;
+      chart.options.scales.x.ticks.color = palette.ticks;
+      chart.options.scales.x.grid.color = palette.grid;
+      chart.options.scales.y.ticks.color = palette.ticks;
+      chart.options.scales.y.grid.color = palette.grid;
+      chart.update("none");
+    });
   }
 
   function updateAllCharts(filteredHistory) {
@@ -150,7 +193,8 @@ const ChartsManager = (() => {
 
   return {
     init: initCharts,
-    update: updateAllCharts
+    update: updateAllCharts,
+    applyTheme
   };
 })();
 

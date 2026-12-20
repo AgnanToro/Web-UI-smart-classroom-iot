@@ -166,6 +166,16 @@ const App = (() => {
     if (lightPctEl) lightPctEl.textContent = `${pkt.persentaseCahaya}%`;
     if (lightBarEl) lightBarEl.style.width = `${pkt.persentaseCahaya}%`;
 
+    // 1b. Efisiensi Energi & Layar LCD 16x2 Virtual
+    const energyPctEl = document.getElementById("kpi-energy-pct");
+    const energyBarEl = document.getElementById("kpi-energy-bar");
+    const lcd1 = document.getElementById("lcd-line-1");
+    const lcd2 = document.getElementById("lcd-line-2");
+    if (energyPctEl) energyPctEl.textContent = `${pkt.penghematanEnergi}%`;
+    if (energyBarEl) energyBarEl.style.width = `${pkt.penghematanEnergi}%`;
+    if (lcd1) lcd1.textContent = pkt.baris1LCD;
+    if (lcd2) lcd2.textContent = pkt.baris2LCD;
+
     // 2. Kondisi Ruangan (TERANG / REDUP / GELAP)
     const badge = document.getElementById("kpi-kondisi-badge");
     const rangeTxt = document.getElementById("kpi-kondisi-range");
@@ -174,19 +184,19 @@ const App = (() => {
     if (badge) {
       if (pkt.kondisi === "TERANG") {
         badge.className =
-          "inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-lg font-bold tracking-wide bg-emerald-500/15 text-emerald-300 border border-emerald-400/35";
+          "inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-base font-extrabold tracking-wide bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/35";
         badge.textContent = "TERANG";
         if (rangeTxt) rangeTxt.textContent = "Rentang: < 2000 ADC";
         if (actuatorTxt) actuatorTxt.textContent = "Semua LED Mati (OFF)";
       } else if (pkt.kondisi === "REDUP") {
         badge.className =
-          "inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-lg font-bold tracking-wide bg-amber-500/15 text-amber-300 border border-amber-400/35";
+          "inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-base font-extrabold tracking-wide bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/35";
         badge.textContent = "REDUP";
         if (rangeTxt) rangeTxt.textContent = "Rentang: 2000 – 3500 ADC";
         if (actuatorTxt) actuatorTxt.textContent = "LED Kuning Menyala";
       } else {
         badge.className =
-          "inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-lg font-bold tracking-wide bg-rose-500/15 text-rose-300 border border-rose-400/35";
+          "inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-base font-extrabold tracking-wide bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/35";
         badge.textContent = "GELAP";
         if (rangeTxt) rangeTxt.textContent = "Rentang: > 3500 ADC";
         if (actuatorTxt) actuatorTxt.textContent = "LED Kuning & Merah Menyala";
@@ -216,7 +226,7 @@ const App = (() => {
         stage.classList.add("stage-terang");
         if (modeBadge) {
           modeBadge.className =
-            "text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-mono font-semibold";
+            "text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 font-mono font-bold";
           modeBadge.textContent = "TERANG";
         }
         if (ambientLabel) ambientLabel.textContent = "Ruangan Terang • Kedua Lampu Mati";
@@ -225,7 +235,7 @@ const App = (() => {
         stage.classList.add("stage-redup");
         if (modeBadge) {
           modeBadge.className =
-            "text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono font-semibold";
+            "text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 font-mono font-bold";
           modeBadge.textContent = "REDUP";
         }
         if (ambientLabel) ambientLabel.textContent = "Ruangan Redup • Pencahayaan Kuning Hangat";
@@ -234,7 +244,7 @@ const App = (() => {
         stage.classList.add("stage-gelap");
         if (modeBadge) {
           modeBadge.className =
-            "text-[11px] px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-mono font-semibold";
+            "text-[11px] px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30 font-mono font-bold";
           modeBadge.textContent = "GELAP";
         }
         if (ambientLabel) ambientLabel.textContent = "Ruangan Gelap • Pencahayaan Penuh Kuning & Merah";
@@ -370,17 +380,17 @@ const App = (() => {
           const num = filtered.length - (startIdx + i);
           const condBadge =
             row.kondisi === "TERANG"
-              ? `<span class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">TERANG</span>`
+              ? `<span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 font-bold">TERANG</span>`
               : row.kondisi === "REDUP"
-              ? `<span class="px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">REDUP</span>`
-              : `<span class="px-2.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold">GELAP</span>`;
+              ? `<span class="px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 font-bold">REDUP</span>`
+              : `<span class="px-2.5 py-0.5 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30 font-bold">GELAP</span>`;
 
           return `
-            <tr class="hover:bg-white/[0.03] transition">
-              <td class="py-2.5 px-4 text-slate-400">${num}</td>
-              <td class="py-2.5 px-4 text-slate-200">${row.dateLabel} <span class="text-sky-300">${row.timeLabel}</span></td>
-              <td class="py-2.5 px-4 font-bold text-white">${row.nilaiLDR}</td>
-              <td class="py-2.5 px-4 text-indigo-300">${row.persentaseCahaya}%</td>
+            <tr>
+              <td class="py-2.5 px-4 text-dim">${num}</td>
+              <td class="py-2.5 px-4 text-sub">${row.dateLabel} <span class="text-blue-600 dark:text-sky-400 font-semibold">${row.timeLabel}</span></td>
+              <td class="py-2.5 px-4 font-bold text-main">${row.nilaiLDR}</td>
+              <td class="py-2.5 px-4 text-indigo-600 dark:text-indigo-300 font-semibold">${row.persentaseCahaya}%</td>
               <td class="py-2.5 px-4">${condBadge}</td>
             </tr>
           `;
@@ -407,17 +417,15 @@ const App = (() => {
     if (simulationMode) {
       if (panel) panel.classList.remove("hidden");
       if (btn) {
-        btn.className =
-          "chip text-slate-200";
+        btn.className = "ui-chip";
       }
       if (label) label.textContent = "Simulasi: AKTIF";
-      if (dot) dot.className = "w-2 h-2 rounded-full bg-lime-400 animate-ping";
+      if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-ping";
       startSimulationTimer();
     } else {
       if (panel) panel.classList.add("hidden");
       if (btn) {
-        btn.className =
-          "chip text-slate-500";
+        btn.className = "ui-chip opacity-60";
       }
       if (label) label.textContent = "Simulasi: NONAKTIF";
       if (dot) dot.className = "w-2 h-2 rounded-full bg-slate-500";
@@ -442,6 +450,16 @@ const App = (() => {
     }
   }
 
+  function syncThemeUI() {
+    const isDark = document.documentElement.classList.contains("dark");
+    document.querySelectorAll(".theme-label").forEach((el) => {
+      el.textContent = isDark ? "Light Mode" : "Dark Mode";
+    });
+    if (window.ChartsManager && typeof window.ChartsManager.applyTheme === "function") {
+      window.ChartsManager.applyTheme(isDark);
+    }
+  }
+
   // ==========================================================================
   // PUBLIC API UNTUK EVENT HANDLERS DI HTML
   // ==========================================================================
@@ -449,6 +467,7 @@ const App = (() => {
     init() {
       loadHistory();
       window.ChartsManager.init();
+      syncThemeUI();
 
       // Inisialisasi Koneksi Blynk Cloud (interval 3 detik sesuai smart_classroom.ino)
       window.BlynkService.init(
@@ -512,16 +531,21 @@ const App = (() => {
       processIncomingTelemetry({ nilaiLDR: currentSimAdc }, "SIM");
     },
 
+    toggleTheme() {
+      const html = document.documentElement;
+      const nextDark = !html.classList.contains("dark");
+      html.classList.toggle("dark", nextDark);
+      localStorage.setItem("smartclass_theme", nextDark ? "dark" : "light");
+      syncThemeUI();
+    },
+
     setTimeFilter(seconds) {
       timeFilterSeconds = seconds;
       currentPage = 1;
       [60, 300, 3600, 86400, 0].forEach((s) => {
         const btn = document.getElementById(`filter-${s}`);
         if (btn) {
-          btn.className =
-            s === seconds
-              ? "px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-500 text-white transition"
-              : "px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition";
+          btn.className = s === seconds ? "ui-btn-filter active" : "ui-btn-filter";
         }
       });
       refreshChartsAndTable();
